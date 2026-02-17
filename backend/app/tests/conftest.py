@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.database import Base, get_db
 from app.main import app
+from app.models import user, task  # noqa: F401 — register models in metadata
 
 # Use in-memory SQLite for tests (no external DB required)
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
