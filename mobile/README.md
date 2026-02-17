@@ -1,16 +1,77 @@
-# taski
+# Taski Mobile
 
-A new Flutter project.
+Flutter app for the Taski task management platform.
 
-## Getting Started
+## Prerequisites
 
-This project is a starting point for a Flutter application.
+- Flutter 3.24+ (`flutter --version`)
+- Dart 3.5+
 
-A few resources to get you started if this is your first Flutter project:
+## Setup
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter pub get
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Update `lib/core/constants/app_constants.dart`:
+```dart
+static const String baseUrl = 'http://10.0.2.2:8000'; // Android emulator
+// static const String baseUrl = 'http://localhost:8000'; // iOS simulator
+// static const String baseUrl = 'https://your-api.onrender.com'; // Production
+```
+
+## Run
+
+```bash
+flutter run
+```
+
+## Architecture
+
+Clean Architecture with BLoC state management:
+
+```
+lib/
+├── core/
+│   ├── constants/       # App constants, API base URL
+│   ├── di/              # GetIt dependency injection
+│   ├── errors/          # Failures + Exceptions (sealed classes)
+│   ├── network/         # Dio client with auth interceptor
+│   ├── theme/           # Dark theme, colors, text styles
+│   └── utils/           # Date formatter, validators
+├── features/
+│   ├── auth/            # data / domain / presentation
+│   ├── tasks/           # data / domain / presentation
+│   └── profile/         # presentation
+├── router/              # GoRouter + auth guard
+└── shared/widgets/      # Reusable UI components
+```
+
+## Testing
+
+```bash
+flutter analyze          # lint
+flutter test             # all tests
+flutter test --coverage  # with lcov coverage
+```
+
+## Building
+
+```bash
+flutter build apk --release       # APK
+flutter build appbundle --release # Play Store bundle
+```
+
+## Key Dependencies
+
+| Package | Purpose |
+|---|---|
+| `flutter_bloc` | State management |
+| `dio` | HTTP client |
+| `flutter_secure_storage` | JWT token storage |
+| `hive_flutter` | Local cache |
+| `go_router` | Navigation |
+| `get_it` | Dependency injection |
+| `dartz` | Functional error handling |
+| `google_fonts` | Typography (Poppins) |
+| `mocktail` | Test mocking |
