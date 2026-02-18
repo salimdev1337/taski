@@ -12,7 +12,8 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = (context.watch<AuthBloc>().state as AuthAuthenticated?)?.user;
+    final authState = context.watch<AuthBloc>().state;
+    final user = authState is AuthAuthenticated ? authState.user : null;
     final initials = user != null
         ? user.fullName
             .trim()

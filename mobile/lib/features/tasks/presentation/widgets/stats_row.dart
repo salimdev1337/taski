@@ -64,7 +64,7 @@ class _StatCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, color: AppColors.primary, size: 22),
+            Icon(icon, color: color, size: 22),
             const SizedBox(height: 6),
             Text(
               '$value',
