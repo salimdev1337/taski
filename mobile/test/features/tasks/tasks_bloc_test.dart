@@ -15,9 +15,13 @@ import 'package:taski/features/tasks/presentation/bloc/tasks_bloc.dart';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 class MockGetTasksUseCase extends Mock implements GetTasksUseCase {}
+
 class MockCreateTaskUseCase extends Mock implements CreateTaskUseCase {}
+
 class MockUpdateTaskUseCase extends Mock implements UpdateTaskUseCase {}
+
 class MockDeleteTaskUseCase extends Mock implements DeleteTaskUseCase {}
+
 class MockGetStatsUseCase extends Mock implements GetStatsUseCase {}
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -155,7 +159,7 @@ void main() {
         (_) async => const Right(null),
       );
       when(() => mockGetTasks(any())).thenAnswer(
-        (_) async => Right(
+        (_) async => const Right(
           TaskListResult(items: [], total: 0, page: 1, size: 20),
         ),
       );

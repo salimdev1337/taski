@@ -6,14 +6,14 @@ __pycache__/
 *$py.class
 *.so
 .Python
-build/
+backend/build/
 develop-eggs/
 dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+backend/lib/
+backend/lib64/
 parts/
 sdist/
 var/
@@ -25,28 +25,28 @@ MANIFEST
 
 # Virtualenv
 .env
-.venv
-env/
-venv/
+backend/.venv
+backend/env/
+backend/venv/
 ENV/
-env.bak/
-venv.bak/
+backend/env.bak/
+backend/venv.bak/
 
 # pytest / coverage
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-coverage.xml
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
+backend/.tox/
+backend/coverage.xml
 *.cover
 
 # mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
+backend/.mypy_cache/
+backend/.dmypy.json
+backend/dmypy.json
 
 # ruff
-.ruff_cache/
+backend/.ruff_cache/
 
 # IDEs
 .idea/
@@ -55,57 +55,60 @@ dmypy.json
 *.swo
 
 # ========================
-# Flutter / Dart
+# Flutter / Mobile
 # ========================
 # Dart
-.dart_tool/
-.packages
-build/
-pubspec.lock
+mobile/.dart_tool/
+mobile/.packages
+mobile/build/
+mobile/pubspec.lock
 
 # Flutter
 *.flx
 *.aot
 *.dill
-.flutter-plugins
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.pub-cache/
+mobile/.pub/
 
 # Android
-**/android/.gradle
-**/android/captures/
-**/android/gradlew
-**/android/gradlew.bat
-**/android/local.properties
-**/android/**/GeneratedPluginRegistrant.java
-**/android/key.properties
+mobile/android/.gradle/
+mobile/android/captures/
+mobile/android/gradlew
+mobile/android/gradlew.bat
+mobile/android/local.properties
+mobile/android/**/GeneratedPluginRegistrant.java
+mobile/android/key.properties
 *.jks
 
 # iOS
-**/ios/.symlinks/
-**/ios/Flutter/App.framework
-**/ios/Flutter/Flutter.framework
-**/ios/Flutter/Flutter.podspec
-**/ios/Flutter/Generated.xcconfig
-**/ios/Flutter/ephemeral/
-**/ios/Flutter/app.flx
-**/ios/Flutter/app.zip
-**/ios/Flutter/flutter_assets/
-**/ios/ServiceDefinitions.json
-**/ios/Runner/GeneratedPluginRegistrant.*
-**/ios/Podfile.lock
+mobile/ios/.symlinks/
+mobile/ios/Flutter/App.framework
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Flutter.podspec
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/ephemeral/
+mobile/ios/Flutter/app.flx
+mobile/ios/Flutter/app.zip
+mobile/ios/Flutter/flutter_assets/
+mobile/ios/ServiceDefinitions.json
+mobile/ios/Runner/GeneratedPluginRegistrant.*
+mobile/ios/Podfile.lock
 
 # macOS
-**/macos/Flutter/GeneratedPluginRegistrant.swift
-**/macos/Flutter/ephemeral/
+mobile/macos/Flutter/GeneratedPluginRegistrant.swift
+mobile/macos/Flutter/ephemeral/
+
+# Linux
+mobile/linux/
 
 # Web
-**/web/
+mobile/web/
 
 # Coverage
-coverage/
-lcov.info
+mobile/coverage/
+mobile/lcov.info
 
 # ========================
 # General
@@ -128,3 +131,6 @@ node_modules/
 .env.local
 .env.production
 backend/.env
+
+# Claude
+CLAUDE.md
