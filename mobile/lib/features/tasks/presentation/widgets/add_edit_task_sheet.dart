@@ -75,7 +75,8 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.dark(primary: AppColors.primary),
+          colorScheme:
+              const ColorScheme.dark(primary: AppColors.primary),
         ),
         child: child!,
       ),
@@ -138,6 +139,7 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
                 bottom: MediaQuery.of(context).viewInsets.bottom + 20,
               ),
               children: [
+                // Handle
                 Center(
                   child: Container(
                     width: 40,
@@ -154,18 +156,21 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
                   style: AppTextStyles.h3,
                 ),
                 const SizedBox(height: 20),
+                // Title
                 AppTextField(
                   label: 'Title *',
                   controller: _titleController,
                   validator: (v) => Validators.required(v, field: 'Title'),
+                  textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 12),
+                // Description
                 AppTextField(
                   label: 'Description',
                   controller: _descController,
                   maxLines: 3,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 // Priority
                 Text('Priority', style: AppTextStyles.label),
                 const SizedBox(height: 8),
@@ -178,7 +183,7 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
                           margin: const EdgeInsets.only(right: 8),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: selected
                                 ? p.color.withValues(alpha: 0.2)
@@ -186,13 +191,16 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: selected ? p.color : AppColors.border,
+                              width: selected ? 1.5 : 1,
                             ),
                           ),
                           child: Text(
                             p.label,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: selected ? p.color : AppColors.textSecondary,
+                              color: selected
+                                  ? p.color
+                                  : AppColors.textSecondary,
                               fontWeight: selected
                                   ? FontWeight.w600
                                   : FontWeight.normal,
@@ -204,7 +212,7 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 // Due date
                 GestureDetector(
                   onTap: _pickDate,
@@ -212,39 +220,54 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant,
+                      color: _dueDate != null
+                          ? AppColors.primary.withValues(alpha: 0.08)
+                          : AppColors.surfaceVariant,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(
+                        color: _dueDate != null
+                            ? AppColors.primary.withValues(alpha: 0.5)
+                            : AppColors.border,
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_today,
-                            size: 16, color: AppColors.textMuted),
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 16,
+                          color: _dueDate != null
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                        ),
                         const SizedBox(width: 8),
-                        Text(
-                          _dueDate != null
-                              ? 'Due: ${_dueDate!.toLocal().toString().split(' ')[0]}'
-                              : 'Set due date (optional)',
-                          style: TextStyle(
-                            color: _dueDate != null
-                                ? AppColors.textPrimary
-                                : AppColors.textMuted,
-                            fontSize: 14,
+                        Expanded(
+                          child: Text(
+                            _dueDate != null
+                                ? 'Due: ${_dueDate!.toLocal().toString().split(' ')[0]}'
+                                : 'Set due date (optional)',
+                            style: TextStyle(
+                              color: _dueDate != null
+                                  ? AppColors.textPrimary
+                                  : AppColors.textMuted,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
-                        if (_dueDate != null) ...[
-                          const Spacer(),
+                        if (_dueDate != null)
                           GestureDetector(
                             onTap: () => setState(() => _dueDate = null),
-                            child: const Icon(Icons.close,
-                                size: 16, color: AppColors.textMuted),
+                            child: const Icon(
+                              Icons.close,
+                              size: 16,
+                              color: AppColors.textMuted,
+                            ),
                           ),
-                        ],
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
+                // Category
                 AppTextField(
                   label: 'Category',
                   hint: 'e.g. Work, Personal',
@@ -252,10 +275,20 @@ class _AddEditTaskSheetState extends State<AddEditTaskSheet> {
                   prefixIcon: Icons.label_outline,
                 ),
                 const SizedBox(height: 24),
+                // Save
                 AppButton(
-                  text: widget.existingTask != null ? 'Save Changes' : 'Add Task',
+                  text: widget.existingTask != null
+                      ? 'Save Changes'
+                      : 'Add Task',
                   isLoading: _isLoading,
                   onPressed: _submit,
+                ),
+                const SizedBox(height: 8),
+                // Cancel
+                AppButton(
+                  text: 'Cancel',
+                  variant: AppButtonVariant.ghost,
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),

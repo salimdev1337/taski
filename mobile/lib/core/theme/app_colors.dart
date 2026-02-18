@@ -10,9 +10,9 @@ class AppColors {
   static const Color border = Color(0xFF30363D);
 
   // Primary
-  static const Color primary = Color(0xFF6C47FF);
-  static const Color primaryLight = Color(0xFF8B6FFF);
-  static const Color primaryDark = Color(0xFF5232CC);
+  static const Color primary = Color(0xFFF59E0B);
+  static const Color primaryLight = Color(0xFFFCD34D);
+  static const Color primaryDark = Color(0xFFD97706);
 
   // Text
   static const Color textPrimary = Color(0xFFF0F6FC);

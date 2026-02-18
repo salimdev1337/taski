@@ -16,22 +16,23 @@ class StatsRow extends StatelessWidget {
         _StatCard(
           label: 'Total',
           value: stats.total,
+          icon: Icons.list_alt_rounded,
           color: AppColors.primary,
-          icon: Icons.list_alt,
         ),
         const SizedBox(width: 10),
         _StatCard(
           label: 'Done',
           value: stats.byStatus['done'] ?? 0,
+          icon: Icons.check_circle_outline_rounded,
           color: AppColors.success,
-          icon: Icons.check_circle_outline,
         ),
         const SizedBox(width: 10),
         _StatCard(
-          label: 'In Progress',
-          value: stats.byStatus['in_progress'] ?? 0,
-          color: AppColors.info,
+          label: 'Pending',
+          value: (stats.byStatus['todo'] ?? 0) +
+              (stats.byStatus['in_progress'] ?? 0),
           icon: Icons.pending_outlined,
+          color: AppColors.info,
         ),
       ],
     );
@@ -41,33 +42,33 @@ class StatsRow extends StatelessWidget {
 class _StatCard extends StatelessWidget {
   final String label;
   final int value;
-  final Color color;
   final IconData icon;
+  final Color color;
 
   const _StatCard({
     required this.label,
     required this.value,
-    required this.color,
     required this.icon,
+    required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 20),
+            Icon(icon, color: AppColors.primary, size: 22),
             const SizedBox(height: 6),
             Text(
               '$value',
-              style: AppTextStyles.h2.copyWith(color: color),
+              style: AppTextStyles.h2.copyWith(color: AppColors.textPrimary),
             ),
             Text(label, style: AppTextStyles.caption),
           ],

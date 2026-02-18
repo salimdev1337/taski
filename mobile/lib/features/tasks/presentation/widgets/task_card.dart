@@ -37,8 +37,9 @@ class TaskCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Circle checkbox
+              // Amber circle checkbox
               GestureDetector(
                 onTap: () {
                   final newStatus =
@@ -53,13 +54,9 @@ class TaskCard extends StatelessWidget {
                   height: 24,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isDone
-                        ? AppColors.success
-                        : Colors.transparent,
+                    color: isDone ? AppColors.primary : Colors.transparent,
                     border: Border.all(
-                      color: isDone
-                          ? AppColors.success
-                          : AppColors.border,
+                      color: isDone ? AppColors.primary : AppColors.border,
                       width: 2,
                     ),
                   ),
@@ -87,76 +84,147 @@ class TaskCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 6),
+                    if (task.category != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        task.category!,
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.textSecondary),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    // Bottom row: time badge + priority badge
                     Row(
                       children: [
                         if (task.dueDate != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: task.isOverdue
-                                  ? AppColors.error.withValues(alpha: 0.1)
-                                  : AppColors.surfaceVariant,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.schedule,
-                                  size: 10,
-                                  color: task.isOverdue
-                                      ? AppColors.error
-                                      : AppColors.textMuted,
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  DateFormatter.relativeDate(task.dueDate!),
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: task.isOverdue
-                                        ? AppColors.error
-                                        : AppColors.textMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          _Badge(
+                            icon: Icons.schedule_outlined,
+                            label: DateFormatter.relativeDate(task.dueDate!),
+                            color: task.isOverdue
+                                ? AppColors.error
+                                : AppColors.textMuted,
+                            bgColor: task.isOverdue
+                                ? AppColors.error.withValues(alpha: 0.1)
+                                : AppColors.surfaceVariant,
                           ),
-                        if (task.category != null) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              task.category!,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
-                        ],
+                        const Spacer(),
+                        _Badge(
+                          label: task.priority.label,
+                          color: _priorityColor(),
+                          bgColor: _priorityColor().withValues(alpha: 0.12),
+                        ),
                       ],
                     ),
                   ],
                 ),
               ),
-              // Priority dot
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _priorityColor(),
+              // Three-dot menu
+              GestureDetector(
+                onTap: () => _showMenu(context),
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Icon(
+                    Icons.more_vert,
+                    size: 18,
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => BlocProvider.value(
+        value: context.read<TasksBloc>(),
+        child: _TaskQuickActions(task: task),
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color bgColor;
+  final IconData? icon;
+
+  const _Badge({
+    required this.label,
+    required this.color,
+    required this.bgColor,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 11, color: color),
+            const SizedBox(width: 3),
+          ],
+          Text(label, style: TextStyle(fontSize: 11, color: color)),
+        ],
+      ),
+    );
+  }
+}
+
+class _TaskQuickActions extends StatelessWidget {
+  final Task task;
+  const _TaskQuickActions({required this.task});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.check_circle_outline,
+                color: AppColors.success),
+            title: Text(
+              task.status == TaskStatus.done
+                  ? 'Mark as To Do'
+                  : 'Mark as Done',
+            ),
+            onTap: () {
+              final newStatus = task.status == TaskStatus.done
+                  ? TaskStatus.todo
+                  : TaskStatus.done;
+              context.read<TasksBloc>().add(
+                    TaskStatusToggled(task.id, newStatus),
+                  );
+              Navigator.pop(context);
+            },
+          ),
+          ListTile(
+            leading:
+                const Icon(Icons.delete_outline, color: AppColors.error),
+            title: const Text('Delete'),
+            onTap: () {
+              context.read<TasksBloc>().add(TaskDeleted(task.id));
+              Navigator.pop(context);
+            },
+          ),
+        ],
       ),
     );
   }

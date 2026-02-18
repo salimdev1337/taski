@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -57,19 +58,22 @@ class _HomeView extends StatelessWidget {
               slivers: [
                 _buildAppBar(context),
                 SliverPadding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
+                      // Stats
                       if (state is TasksLoaded && state.stats != null) ...[
                         StatsRow(stats: state.stats!),
                         const SizedBox(height: 16),
                       ],
+                      // Filter chips
                       _FilterChips(
                         currentFilter: state is TasksLoaded
                             ? state.filter
                             : const TaskFilter(),
                       ),
                       const SizedBox(height: 16),
+                      // Content
                       if (state is TasksLoading) const LoadingShimmer(),
                       if (state is TasksLoaded) ...[
                         if (state.isEmpty)
@@ -77,7 +81,7 @@ class _HomeView extends StatelessWidget {
                             title: 'No tasks yet',
                             message:
                                 'Tap the + button to create your first task',
-                            icon: Icons.task_alt,
+                            icon: Icons.task_alt_rounded,
                           )
                         else
                           ...state.tasks.map(
@@ -87,7 +91,8 @@ class _HomeView extends StatelessWidget {
                                 key: Key(task.id),
                                 direction: DismissDirection.endToStart,
                                 background: _DeleteBackground(),
-                                confirmDismiss: (_) => _confirmDelete(context),
+                                confirmDismiss: (_) =>
+                                    _confirmDelete(context),
                                 onDismissed: (_) {
                                   context
                                       .read<TasksBloc>()
@@ -95,9 +100,9 @@ class _HomeView extends StatelessWidget {
                                 },
                                 child: TaskCard(
                                   task: task,
-                                  onTap: () => AddEditTaskSheet.show(
-                                    context,
-                                    task: task,
+                                  onTap: () => context.push(
+                                    '/task/${task.id}',
+                                    extra: task,
                                   ),
                                 ),
                               ),
@@ -118,8 +123,10 @@ class _HomeView extends StatelessWidget {
             ),
           ),
           floatingActionButton: FloatingActionButton(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
             onPressed: () => AddEditTaskSheet.show(context),
-            child: const Icon(Icons.add),
+            child: const Icon(Icons.add_rounded),
           ),
         );
       },
@@ -128,33 +135,56 @@ class _HomeView extends StatelessWidget {
 
   SliverAppBar _buildAppBar(BuildContext context) {
     final authState = context.watch<AuthBloc>().state;
-    final userName = authState is AuthAuthenticated
-        ? authState.user.fullName.split(' ').first
-        : 'there';
+    final user = authState is AuthAuthenticated ? authState.user : null;
+    final firstName = user?.fullName.split(' ').first ?? 'there';
+    final initials = user != null
+        ? user.fullName
+            .trim()
+            .split(' ')
+            .where((s) => s.isNotEmpty)
+            .take(2)
+            .map((s) => s[0].toUpperCase())
+            .join()
+        : '?';
+
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? 'Good morning'
+        : hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
 
     return SliverAppBar(
       floating: true,
       pinned: false,
-      expandedHeight: 80,
+      expandedHeight: 72,
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.end,
+        title: Row(
           children: [
-            Text(
-              'Hey, $userName 👋',
-              style: AppTextStyles.h3,
+            Expanded(
+              child: Text(
+                '$greeting, $firstName 👋',
+                style: AppTextStyles.h3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: AppColors.primary,
+              child: Text(
+                initials,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         ),
       ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.person_outline),
-          onPressed: () {},
-        ),
-      ],
     );
   }
 
@@ -172,7 +202,8 @@ class _HomeView extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                style: TextButton.styleFrom(
+                    foregroundColor: AppColors.error),
                 child: const Text('Delete'),
               ),
             ],

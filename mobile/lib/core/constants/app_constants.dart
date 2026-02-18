@@ -1,10 +1,15 @@
+import 'package:flutter/foundation.dart';
+
 class AppConstants {
   AppConstants._();
 
   // API
-  static const String baseUrl = 'http://10.0.2.2:8000'; // Android emulator localhost
+  // 10.0.2.2 = Android emulator alias for host localhost
+  // On web (Chrome), we talk directly to localhost
+  static String get baseUrl =>
+      kIsWeb ? 'http://localhost:8000' : 'http://10.0.2.2:8000';
   static const String apiVersion = '/api/v1';
-  static const String fullBaseUrl = '$baseUrl$apiVersion';
+  static String get fullBaseUrl => '$baseUrl$apiVersion';
 
   // Secure storage keys
   static const String accessTokenKey = 'access_token';
