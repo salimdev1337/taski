@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_chip.dart';
@@ -23,16 +22,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => TasksBloc(
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-      )..add(const TasksLoadRequested()),
-      child: const _HomeView(),
-    );
+    return const _HomeView();
   }
 }
 
@@ -100,10 +90,7 @@ class _HomeView extends StatelessWidget {
                                 },
                                 child: TaskCard(
                                   task: task,
-                                  onTap: () => context.push(
-                                    '/task/${task.id}',
-                                    extra: task,
-                                  ),
+                                  onTap: () => context.push('/task/${task.id}'),
                                 ),
                               ),
                             ),

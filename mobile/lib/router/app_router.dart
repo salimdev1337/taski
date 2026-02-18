@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/di/injection.dart';
+import '../core/theme/app_colors.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/pages/auth_page.dart';
 import '../features/calendar/presentation/calendar_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/search/presentation/search_page.dart';
 import '../features/splash/presentation/splash_page.dart';
-import '../features/tasks/domain/entities/task.dart';
+import '../features/tasks/presentation/bloc/tasks_bloc.dart';
 import '../features/tasks/presentation/pages/home_page.dart';
 import '../features/tasks/presentation/pages/task_detail_page.dart';
-import '../core/theme/app_colors.dart';
 
 class AppRouter {
   static GoRouter create(AuthBloc authBloc) {
@@ -54,10 +56,13 @@ class AppRouter {
           },
         ),
 
-        // Shell with bottom nav
+        // Shell with bottom nav — TasksBloc provided here so all tabs share it
         ShellRoute(
-          builder: (context, state, child) =>
-              ScaffoldWithNav(child: child),
+          builder: (context, state, child) => BlocProvider(
+            create: (_) => TasksBloc(getIt(), getIt(), getIt(), getIt(), getIt())
+              ..add(const TasksLoadRequested()),
+            child: ScaffoldWithNav(child: child),
+          ),
           routes: [
             GoRoute(path: '/home', builder: (_, __) => const HomePage()),
             GoRoute(path: '/search', builder: (_, __) => const SearchPage()),
@@ -72,8 +77,8 @@ class AppRouter {
         GoRoute(
           path: '/task/:id',
           builder: (_, state) {
-            final task = state.extra as Task;
-            return TaskDetailPage(task: task);
+            final taskId = state.pathParameters['id']!;
+            return TaskDetailPage(taskId: taskId);
           },
         ),
       ],
@@ -91,32 +96,27 @@ class _BlocListenable extends ChangeNotifier {
 // 4-tab scaffold with amber indicator
 // ---------------------------------------------------------------------------
 
-class ScaffoldWithNav extends StatefulWidget {
+class ScaffoldWithNav extends StatelessWidget {
   final Widget child;
   const ScaffoldWithNav({super.key, required this.child});
 
-  @override
-  State<ScaffoldWithNav> createState() => _ScaffoldWithNavState();
-}
-
-class _ScaffoldWithNavState extends State<ScaffoldWithNav> {
-  int _currentIndex = 0;
-
   static const _routes = ['/home', '/search', '/calendar', '/profile'];
 
-  void _onDestinationSelected(int index) {
-    if (index == _currentIndex) return;
-    setState(() => _currentIndex = index);
+  void _onDestinationSelected(BuildContext context, int index) {
     context.go(_routes[index]);
   }
 
   @override
   Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).matchedLocation;
+    final index = _routes.indexWhere((r) => location.startsWith(r));
+    final selectedIndex = index < 0 ? 0 : index;
+
     return Scaffold(
-      body: widget.child,
+      body: child,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: _onDestinationSelected,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (i) => _onDestinationSelected(context, i),
         indicatorColor: AppColors.primary.withValues(alpha: 0.2),
         destinations: const [
           NavigationDestination(
