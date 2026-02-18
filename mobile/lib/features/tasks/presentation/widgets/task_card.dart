@@ -20,18 +20,15 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDone = task.status == TaskStatus.done;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border(
-          left: BorderSide(color: _priorityColor(), width: 3),
-          top: const BorderSide(color: AppColors.border),
-          right: const BorderSide(color: AppColors.border),
-          bottom: const BorderSide(color: AppColors.border),
-        ),
-      ),
-      child: InkWell(
+    return Stack(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
@@ -133,7 +130,21 @@ class TaskCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
+        ),
+        ),
+        Positioned(
+          left: 0,
+          top: 0,
+          bottom: 0,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(12),
+              bottomLeft: Radius.circular(12),
+            ),
+            child: Container(width: 3, color: _priorityColor()),
+          ),
+        ),
+      ],
     );
   }
 

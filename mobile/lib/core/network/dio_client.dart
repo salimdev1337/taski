@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
@@ -18,13 +19,14 @@ class DioClient {
 
     dio.interceptors.addAll([
       _AuthInterceptor(dio, storage ?? const FlutterSecureStorage()),
-      PrettyDioLogger(
-        requestHeader: false,
-        requestBody: true,
-        responseBody: true,
-        error: true,
-        compact: true,
-      ),
+      if (kDebugMode)
+        PrettyDioLogger(
+          requestHeader: false,
+          requestBody: false,
+          responseBody: true,
+          error: true,
+          compact: true,
+        ),
       _ErrorInterceptor(),
     ]);
 
